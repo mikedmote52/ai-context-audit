@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Context Audit — Your Agents Are Running. They Just Don't Know Your Business.</title>
+  <meta name="description" content="A 3-hour diagnostic that finds exactly which knowledge gaps are causing your AI agents to make wrong decisions. $500 flat. Delivered as a structured Context Architecture document." />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161b24;
+      --surface2: #1e2533;
+      --border: #2a3347;
+      --accent: #3b82f6;
+      --accent-glow: #3b82f680;
+      --accent2: #10b981;
+      --warn: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── NAV ── */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    .logo { font-weight: 700; font-size: 15px; color: var(--text); letter-spacing: -.3px; }
+    .logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-cta:hover { background: #2563eb; text-decoration: none; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 88px 24px 64px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #1a2235;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .badge .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -.5px;
+      line-height: 1.12;
+      margin-bottom: 24px;
+    }
+    h1 em { color: var(--accent); font-style: normal; }
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 40px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 0 20px var(--accent-glow);
+      transition: background .15s;
+    }
+    .btn-primary:hover { background: #2563eb; text-decoration: none; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); text-decoration: none; }
+    .hero-proof {
+      margin-top: 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-proof strong { color: var(--text); }
+
+    /* ── STAT STRIP ── */
+    .stats {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+    }
+    .stat {
+      padding: 28px 16px;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* ── SECTION ── */
+    section { max-width: 900px; margin: 0 auto; padding: 72px 24px; }
+    h2 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -.3px;
+    }
+    .section-sub { color: var(--muted); font-size: 17px; margin-bottom: 44px; }
+
+    /* ── PROBLEM CARDS ── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .problem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .problem-card .icon { font-size: 26px; margin-bottom: 12px; }
+    .problem-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .problem-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* ── WHAT YOU GET ── */
+    .deliverables {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .deliverable {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: 8px;
+      padding: 20px 22px;
+    }
+    .deliverable h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .deliverable p { font-size: 13px; color: var(--muted); }
+
+    /* ── HOW IT WORKS ── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+      padding-bottom: 36px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .step-line {
+      position: absolute;
+      left: 18px;
+      top: 38px;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .step:last-child .step-line { display: none; }
+    .step-body h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; padding-top: 6px; }
+    .step-body p { font-size: 14px; color: var(--muted); }
+
+    /* ── PRICING ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      position: relative;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+    .price-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .price-name { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+    .price-amount {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .price-amount span { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .price-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .price-features li {
+      font-size: 13.5px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .price-features li::before { content: "✓"; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+    .price-cta {
+      display: block;
+      margin-top: 24px;
+      text-align: center;
+      padding: 11px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .price-cta-primary { background: var(--accent); color: #fff; }
+    .price-cta-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .price-cta:hover { text-decoration: none; opacity: .9; }
+
+    /* ── FUNNEL NOTE ── */
+    .funnel-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-top: 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .funnel-note .arrow { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .funnel-note p { font-size: 14px; color: var(--muted); }
+    .funnel-note p strong { color: var(--text); }
+
+    /* ── WHO IT'S FOR ── */
+    .personas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .persona {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .persona .tag {
+      display: inline-block;
+      background: #1a2a1a;
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      border: 1px solid #2a3d2a;
+    }
+    .persona h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .persona p { font-size: 13px; color: var(--muted); }
+
+    /* ── INTAKE FORM ── */
+    .form-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    @media (max-width: 600px) { .form-section { padding: 32px 20px; } }
+    .form-section h2 { margin-bottom: 8px; }
+    .form-section .section-sub { margin-bottom: 32px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    select option { background: var(--surface); }
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background .15s;
+    }
+    .submit-btn:hover { background: #2563eb; }
+    .form-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+    /* ── FAQ ── */
+    .faq { display: flex; flex-direction: column; gap: 2px; }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .faq-q {
+      padding: 18px 22px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .faq-q::after { content: "+"; font-size: 20px; color: var(--muted); }
+    .faq-item.open .faq-q::after { content: "−"; }
+    .faq-a {
+      padding: 0 22px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease, padding .3s ease;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .faq-item.open .faq-a {
+      max-height: 300px;
+      padding: 0 22px 18px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: var(--muted); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      .stat { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Mote<span>Ops</span> · AI Context Audit</div>
+  <a href="#intake" class="nav-cta">Book Audit — $500</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">
+    <span class="dot"></span>
+    40% of AI agent projects are being cancelled in 2026 — the #1 cause is context gaps, not the model
+  </div>
+  <h1>Your Agents Are Running.<br/><em>They Just Don't Know<br/>Your Business.</em></h1>
+  <p class="hero-sub">
+    A 3-hour diagnostic that finds exactly which knowledge gaps are causing your AI agents to make wrong decisions.
+    Delivered as a structured Context Architecture document with a prioritized fix plan.
+  </p>
+  <div class="hero-actions">
+    <a href="#intake" class="btn-primary">Book Your Audit — $500 Flat</a>
+    <a href="#how-it-works" class="btn-ghost">See How It Works</a>
+  </div>
+  <p class="hero-proof">
+    <strong>3-hour engagement · $500 flat · No retainer required</strong><br/>
+    Built on 20+ AI workflow audits for small businesses across veterinary, home services, and ops-heavy teams.
+  </p>
+</div>
+
+<!-- STAT STRIP -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">40%</div>
+    <div class="stat-label">of agentic AI projects cancelled in 2026<br/>(Gartner / industry research)</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">#1</div>
+    <div class="stat-label">failure cause: context gaps —<br/>not the model</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">$500</div>
+    <div class="stat-label">flat fee · 3 hours · full<br/>Context Architecture doc</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <h2>Your AI Agent Works Technically.<br/>It Fails Operationally.</h2>
+  <p class="section-sub">
+    The model isn't broken. Your agents don't know how your business actually operates.
+  </p>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="icon">📄</div>
+      <h3>Policies live in PDFs nobody reads</h3>
+      <p>Your agent doesn't know the exceptions your team handles every day — so it defaults to wrong answers.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">💬</div>
+      <h3>Exceptions live in Slack threads</h3>
+      <p>"We never do that for accounts under $500" — that rule exists nowhere your agent can see it.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">🧠</div>
+      <h3>Processes live in people's heads</h3>
+      <p>Your best employee knows a hundred edge cases. Your AI agent knows zero of them.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">📉</div>
+      <h3>RAG isn't enough</h3>
+      <p>Dumping documents into a vector store doesn't solve the structural gaps. You need a context architecture, not just more context.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">🔁</div>
+      <h3>Wrong decisions compound</h3>
+      <p>One wrong agent call generates 3 follow-up corrections. The time savings evaporate.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">💸</div>
+      <h3>You paid to build it</h3>
+      <p>Most teams spent $5K–$50K deploying AI agents. They can't afford to write it off — but they can't justify the ROI either.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <h2>How the AI Context Audit Works</h2>
+  <p class="section-sub">Three hours. One structured output. A clear fix plan.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-line"></div>
+      <div class="step-body">
+        <h3>Pre-Audit Intake (30 min before the call)</h3>
+        <p>You fill out a structured intake form describing your agents, what decisions they make, and where they're going wrong. This focuses the diagnostic — no wasted time orienting on the call.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-line"></div>
+      <div class="step-body">
+        <h3>Decision Mapping Interview (90 min)</h3>
+        <p>We walk through every decision your agent makes that matters. For each one: what does it need to know? Where does that knowledge live? What happens when it guesses wrong? We map the gap between what your agent knows and what it needs to know.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-line"></div>
+      <div class="step-body">
+        <h3>Context Gap Analysis (60 min)</h3>
+        <p>We identify which specific gaps are causing the most downstream failures — scored by frequency × severity. Not everything is equally important. You'll know exactly which 3–5 gaps to fix first.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-line"></div>
+      <div class="step-body">
+        <h3>Context Architecture Document (delivered within 48 hrs)</h3>
+        <p>A written document you can hand to any developer (or use yourself) to implement the fixes. Includes: gap inventory, priority ranking, format recommendations for each knowledge type, and a 30-day implementation roadmap.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-line"></div>
+      <div class="step-body">
+        <h3>30-Minute Review Call</h3>
+        <p>Walk through the document together. Answer questions. Align on which fixes you'll implement first. You leave with a plan, not just a report.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- DELIVERABLES -->
+<section id="deliverables">
+  <h2>What You Get</h2>
+  <p class="section-sub">Every audit delivers the same structured output — no vague recommendations.</p>
+  <div class="deliverables">
+    <div class="deliverable">
+      <h3>Context Gap Inventory</h3>
+      <p>Every knowledge gap documented: what it is, where the knowledge lives now, and what format the agent needs it in.</p>
+    </div>
+    <div class="deliverable">
+      <h3>Priority Ranking</h3>
+      <p>Gaps scored by frequency × severity. You'll know which 3–5 fixes will deliver 80% of the improvement.</p>
+    </div>
+    <div class="deliverable">
+      <h3>Decision Map</h3>
+      <p>Visual map of every decision your agent makes, with the knowledge dependency for each decision node.</p>
+    </div>
+    <div class="deliverable">
+      <h3>Format Recommendations</h3>
+      <p>For each gap: exactly what format (system prompt, RAG chunk, structured data, tool result) will close it most effectively.</p>
+    </div>
+    <div class="deliverable">
+      <h3>30-Day Fix Roadmap</h3>
+      <p>Specific implementation tasks in priority order. Realistic time estimates. What to tackle yourself vs. what needs a developer.</p>
+    </div>
+    <div class="deliverable">
+      <h3>Review Call Recording</h3>
+      <p>Full recording of the 30-minute walkthrough. Share it with your team or developer — everyone aligned on the same plan.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- WHO IT'S FOR -->
+<section id="who">
+  <h2>Who This Is For</h2>
+  <p class="section-sub">You deployed AI agents. They work — kind of. And you're not sure why they keep getting things wrong.</p>
+  <div class="personas">
+    <div class="persona">
+      <span class="tag">Perfect fit</span>
+      <h3>SMB Owner with deployed AI workflows</h3>
+      <p>You spent $5K–$25K building AI automation in the last 12 months. It runs, but the agents keep making calls that your team has to manually correct.</p>
+    </div>
+    <div class="persona">
+      <span class="tag">Perfect fit</span>
+      <h3>Ops Manager facing AI ROI pressure</h3>
+      <p>Leadership wants to see ROI on the AI investment. The workflows work technically — but the error rate is eating the time savings. You need to know exactly what to fix.</p>
+    </div>
+    <div class="persona">
+      <span class="tag">Perfect fit</span>
+      <h3>Exception-heavy businesses</h3>
+      <p>Veterinary practices, home services, real estate brokerages, service businesses — anywhere "it depends" is the answer to half your operational questions. Context gaps hit hardest here.</p>
+    </div>
+    <div class="persona">
+      <span class="tag">Also a fit</span>
+      <h3>Founders preparing for scale</h3>
+      <p>You're building AI agents for a product, not just internal use. Before you scale, you want to make sure the context architecture is sound — not a source of wrong decisions at scale.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- PRICING -->
+<section id="pricing">
+  <h2>Pricing</h2>
+  <p class="section-sub">One flat-rate diagnostic. Optional follow-on engagements if you want help implementing.</p>
+  <div class="pricing-grid">
+    <div class="price-card featured">
+      <div class="price-badge">Most popular</div>
+      <div class="price-name">AI CONTEXT AUDIT</div>
+      <div class="price-amount">$500 <span>flat</span></div>
+      <div class="price-desc">Everything you need to know what's wrong and how to fix it.</div>
+      <ul class="price-features">
+        <li>Pre-audit intake form</li>
+        <li>90-min decision mapping interview</li>
+        <li>60-min context gap analysis</li>
+        <li>Context Architecture document (delivered 48 hrs)</li>
+        <li>Priority-ranked fix plan</li>
+        <li>30-min review call</li>
+        <li>Call recording</li>
+      </ul>
+      <a href="#intake" class="price-cta price-cta-primary">Book Now — $500</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">CONTEXT IMPLEMENTATION</div>
+      <div class="price-amount">$1,500–$2,500 <span>project</span></div>
+      <div class="price-desc">We implement the top-priority fixes from the audit for you.</div>
+      <ul class="price-features">
+        <li>Includes AI Context Audit</li>
+        <li>System prompt rewrite</li>
+        <li>Knowledge base restructuring</li>
+        <li>RAG pipeline optimization</li>
+        <li>Testing protocol</li>
+        <li>Handoff documentation</li>
+      </ul>
+      <a href="#intake" class="price-cta price-cta-ghost">Inquire About Implementation</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">CONTEXT MAINTENANCE RETAINER</div>
+      <div class="price-amount">$300 <span>/ month</span></div>
+      <div class="price-desc">Keep your agents aligned as your business changes.</div>
+      <ul class="price-features">
+        <li>Monthly context drift review</li>
+        <li>System prompt updates</li>
+        <li>New exception documentation</li>
+        <li>Quarterly full audit</li>
+        <li>On-call for urgent agent failures</li>
+        <li>Requires initial audit first</li>
+      </ul>
+      <a href="#intake" class="price-cta price-cta-ghost">Inquire About Retainer</a>
+    </div>
+  </div>
+  <div class="funnel-note">
+    <div class="arrow">💡</div>
+    <p>
+      <strong>The natural path:</strong> Start with the $500 audit to know exactly what's wrong.
+      If you want help fixing it, we can scope an implementation engagement ($1,500–$2,500).
+      If you want someone to keep your agents aligned as your business evolves, the retainer keeps things current for $300/month.
+      No obligation beyond the initial $500.
+    </p>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- INTAKE FORM -->
+<section id="intake" style="max-width: 760px;">
+  <div class="form-section">
+    <h2>Book Your AI Context Audit</h2>
+    <p class="section-sub">Fill out the form below. I'll review it and reach out within 24 hours to schedule the audit.</p>
+    <form action="https://formspree.io/f/REPLACE_WITH_FORMSPREE_ID" method="POST">
+      <div class="form-row">
+        <div class="field">
+          <label for="name">Your Name *</label>
+          <input type="text" id="name" name="name" required placeholder="Jane Smith" />
+        </div>
+        <div class="field">
+          <label for="email">Work Email *</label>
+          <input type="email" id="email" name="email" required placeholder="jane@company.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="company">Company / Business *</label>
+          <input type="text" id="company" name="company" required placeholder="Acme Veterinary Group" />
+        </div>
+        <div class="field">
+          <label for="industry">Industry *</label>
+          <select id="industry" name="industry" required>
+            <option value="">Select your industry…</option>
+            <option>Veterinary / Animal Care</option>
+            <option>Real Estate / Property</option>
+            <option>Home Services / Trades</option>
+            <option>Professional Services / Consulting</option>
+            <option>E-commerce / Retail</option>
+            <option>Healthcare / Medical</option>
+            <option>SaaS / Software</option>
+            <option>Financial Services</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="agents">What AI agents/workflows do you have deployed? *</label>
+        <textarea id="agents" name="agents" required placeholder="e.g. n8n workflow that qualifies leads from Typeform and books appointments in Calendly, a Claude-powered email responder for customer service, ChatGPT for writing treatment summaries…"></textarea>
+      </div>
+      <div class="field">
+        <label for="failures">What kinds of wrong decisions are your agents making? *</label>
+        <textarea id="failures" name="failures" required placeholder="e.g. The email responder sometimes quotes the wrong pricing tier. The appointment booker doesn't know which clients need a longer slot. The lead qualifier approves leads it should reject…"></textarea>
+      </div>
+      <div class="field">
+        <label for="investment">How much have you invested in AI automation (roughly)? *</label>
+        <select id="investment" name="investment" required>
+          <option value="">Select range…</option>
+          <option>Under $1,000</option>
+          <option>$1,000 – $5,000</option>
+          <option>$5,000 – $15,000</option>
+          <option>$15,000 – $50,000</option>
+          <option>Over $50,000</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="urgency">How urgent is this for you?</label>
+        <select id="urgency" name="urgency">
+          <option value="">Select…</option>
+          <option>ASAP — agents are actively causing problems</option>
+          <option>This week — I want to get this sorted</option>
+          <option>This month — planning ahead</option>
+          <option>Just exploring for now</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="context">Anything else I should know before we talk?</label>
+        <textarea id="context" name="context" placeholder="Optional — stack details, team size, specific goals, etc."></textarea>
+      </div>
+      <input type="hidden" name="_subject" value="New AI Context Audit Booking" />
+      <button type="submit" class="submit-btn">Submit Booking Request →</button>
+      <p class="form-note">I'll respond within 24 hours to confirm timing. $500 due at scheduling confirmation.</p>
+    </form>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- FAQ -->
+<section id="faq">
+  <h2>Frequently Asked Questions</h2>
+  <p class="section-sub"></p>
+  <div class="faq">
+    <div class="faq-item">
+      <div class="faq-q">Do I need to share credentials or code access?</div>
+      <div class="faq-a">No. The audit is a knowledge gap diagnostic, not a code review. You'll share things like your SOPs, a description of your agent's decision logic, and examples of wrong decisions. Same level of access you'd give any business consultant. An NDA is available upon request.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What if I just have n8n workflows, not "real" AI agents?</div>
+      <div class="faq-a">The same problem applies. If any node in your workflow makes a decision that depends on knowing your business — qualifying leads, categorizing requests, routing tasks, writing responses — it needs context your workflow doesn't have. The audit finds those gaps regardless of the tech stack.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What's the difference between this and RAG setup?</div>
+      <div class="faq-a">RAG (retrieval-augmented generation) is one solution to one type of context gap. The audit diagnoses ALL the context gaps and tells you which ones to prioritize — and for each, whether RAG is the right fix or whether a system prompt update, structured data, or tool redesign would be more effective. Most teams over-invest in RAG and under-invest in the 3–4 other context types that matter.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What do I get if I don't want to pay for implementation?</div>
+      <div class="faq-a">The Context Architecture document is a complete handoff package — you can give it to your own developer, your n8n contractor, or implement it yourself. The goal is to give you clarity on what to fix, not to create dependency on me.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How long until I see results after fixing the gaps?</div>
+      <div class="faq-a">The fixes we prioritize are usually implementable in 1–3 days of developer time. Once implemented, wrong-decision rates typically drop 50–80% in the first week based on what I've seen in previous audits. Results vary — but context gaps tend to be the single highest-leverage fix available.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Is this only for businesses that already have AI agents deployed?</div>
+      <div class="faq-a">Primarily yes — the diagnostic is most valuable when you have agents running and can point to actual failures. If you're pre-deployment and building your first agents, ask about the Context Architecture Design service instead (we'd build the architecture before building the agents, not after).</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Mote Ops</strong> · AI Automation Consulting for Small Businesses</p>
+  <p style="margin-top: 8px;">Questions? Email <a href="mailto:mikedmote@yahoo.com">mikedmote@yahoo.com</a></p>
+  <p style="margin-top: 16px; font-size: 11px;">© 2026 Mote Ops. All rights reserved.</p>
+</footer>
+
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+</script>
+</body>
+</html>
